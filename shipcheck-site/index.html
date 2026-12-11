@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShipCheck: inspect your GenLayer project before you submit</title>
+<meta name="description" content="GenLayer validators check your repo, contract, tests, site and feature claims, then record the report on chain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230f3d4a'/%3E%3Cpath d='M5 18h22l-4 8H9z' fill='%23ff5b1f'/%3E%3Cpath d='M9 9h6v7H9zM17 9h6v7h-6z' fill='%23f2c200'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">ShipCheck</a>
+  <nav><a href="#inspect">Inspect</a><a href="#log">Harbour log</a><button id="connect" class="btn ghost">Connect wallet</button></nav>
+</header>
+
+<section class="sea">
+  <div class="wrap">
+    <h1>Inspect it before you ship it</h1>
+    <p class="lead">GenLayer validators open your repo, read your contract, visit your site and test the features you claim. Find what a reviewer would find, while you can still fix it.</p>
+    <a class="btn go" href="#inspect">Inspect my project</a>
+    <dl class="tally">
+      <div><dt>Inspections</dt><dd id="s-reports">–</dd></div>
+      <div><dt>Projects</dt><dd id="s-repos">–</dd></div>
+      <div><dt>Builder wallets</dt><dd id="s-wallets">–</dd></div>
+    </dl>
+  </div>
+  <div class="ship" id="ship" aria-label="Nine checks, one container each"></div>
+</section>
+
+<main class="wrap">
+  <p id="setup" class="notice" hidden>This copy has no contract address yet. Add it in <code>config.js</code> and deploy again.</p>
+
+  <section id="inspect" class="inspect">
+    <h2>Declare your cargo</h2>
+    <form id="form" novalidate>
+      <label>GitHub repository link
+        <span class="row"><input id="repo" placeholder="https://github.com/yourname/yourproject" autocomplete="off" required>
+        <button type="button" id="fill" class="btn ghost">Fill details</button></span>
+      </label>
+      <label>Commit to inspect <small>Filled for you. The report stays tied to this exact version.</small>
+        <input id="commit" placeholder="40 character commit id" autocomplete="off" required></label>
+      <div class="two">
+        <label>Contract file<input id="cpath" list="files" placeholder="contract/my_contract.py" required></label>
+        <label>Test file<input id="tpath" list="files" placeholder="tests/test_my_contract.py" required></label>
+      </div>
+      <datalist id="files"></datalist>
+      <label>Deployed contract address<input id="addr" placeholder="0x…" required></label>
+      <label>Live website<input id="site" type="url" placeholder="https://yourproject.vercel.app" required></label>
+      <fieldset><legend>What does your contract do? Write 1 to 3 features, one per box.</legend>
+        <input class="claim" maxlength="160" placeholder="A buyer is refunded when the seller misses the deadline">
+        <input class="claim" maxlength="160" placeholder="Second feature (optional)">
+        <input class="claim" maxlength="160" placeholder="Third feature (optional)">
+      </fieldset>
+      <button class="btn go" id="submit">Start inspection</button>
+      <p class="hint">Want the “owner verified” mark? Add a file named <code>shipcheck.txt</code> containing your wallet address to your main branch before you inspect. <button type="button" id="faucet" class="link">Get free test GEN</button></p>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+    <aside id="wait" hidden>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52"/></svg>
+      <strong id="clock">0:00</strong>
+      <p id="stage">Waiting for your wallet</p>
+    </aside>
+  </section>
+
+  <section id="report" hidden aria-live="polite"></section>
+
+  <section id="log">
+    <h2>Harbour log</h2>
+    <p>The latest inspections, read straight from the contract. No wallet needed.</p>
+    <ul id="recent"><li class="empty">No inspections yet. Yours can be the first.</li></ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>ShipCheck reads only public pages. A “Cleared” report means these checks passed at that commit. It is not a promise that any reviewer will accept the project.</p>
+  <p id="foot-contract"></p>
+</footer>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
