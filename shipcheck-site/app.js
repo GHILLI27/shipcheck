@@ -97,8 +97,26 @@ async function fill() {
     const contract = py.find((p) => p.endsWith(".py") && /contract/i.test(p) && !/test/i.test(p)) || py.find((p) => p.endsWith(".py") && !/test|setup/i.test(p));
     if (contract) $("#cpath").value = contract;
     if (test) $("#tpath").value = test;
-    say("Filled. Check the two file names, then add your address, site and features.");
+    // The README usually names the deployed contract and the website.
+    const res = await fetch(`https://raw.githubusercontent.com/${repo}/${sha}/README.md`).catch(() => null);
+    const found = fromReadme(res && res.ok ? await res.text() : "");
+    $("#addr").value = found.address;
+    $("#site").value = found.site;
+    const missing = [!found.address && "contract address", !found.site && "website"].filter(Boolean);
+    say(missing.length
+      ? `Your README does not show the ${missing.join(" or ")}. Type it in, then add your features.`
+      : "Filled from your repository. Check the details, then write your features.");
   } catch (e) { say(e.message, true); }
+}
+
+function fromReadme(text) {
+  const addresses = text.split("\n").flatMap((line) =>
+    (line.match(/\b0x[0-9a-fA-F]{40}\b/g) || []).map((a) => ({ a, named: /contract/i.test(line) })));
+  const links = text.match(/https:\/\/[\w.-]+\.(vercel\.app|netlify\.app|github\.io|pages\.dev|onrender\.com)[\w./%-]*/gi) || [];
+  return {
+    address: (addresses.find((x) => x.named) || addresses[0] || {}).a || "",
+    site: (links[0] || "").replace(/\.+$/, ""),
+  };
 }
 
 let timer = null;
